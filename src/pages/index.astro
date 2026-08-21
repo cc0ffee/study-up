@@ -1,0 +1,18 @@
+---
+import Explorer from '../components/Explorer'
+import { places } from '../data/places'
+import '../styles/global.css'
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="description" content="Chicago study spots — cafés, libraries, and spaces." />
+    <title>studyup — Chicago Study Spots</title>
+  </head>
+  <body>
+    <Explorer client:only="react" places={places} />
+  </body>
+</html>

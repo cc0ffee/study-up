@@ -1,0 +1,25 @@
+---
+interface Props {
+  title?: string
+  description?: string
+}
+
+const {
+  title = 'Study Up Chicago',
+  description = 'Find cafés, libraries, and study spaces across Chicago.',
+} = Astro.props
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#f7f4ee" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
