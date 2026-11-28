@@ -15,24 +15,36 @@ import type {
 } from "../types/types"
 
 const DEFAULT_VIEW: MapViewState = {
-  latitude: 41.88,
-  longitude: -87.64,
-  zoom: 11.5,
+  latitude: 41.8818,
+  longitude: -87.6298,
+  zoom: 13,
+}
+
+function parseParamNumber(params: URLSearchParams, key: string): number | null {
+  const raw = params.get(key)
+  if (raw === null || raw.trim() === "") return null
+  const num = Number(raw)
+  return Number.isFinite(num) ? num : null
 }
 
 function initialMapView(): MapViewState {
   if (typeof window === "undefined") return DEFAULT_VIEW
   const params = new URLSearchParams(window.location.search)
-  const latitude = Number(params.get("lat"))
-  const longitude = Number(params.get("lng"))
-  const zoom = Number(params.get("z"))
+  const latitude = parseParamNumber(params, "lat")
+  const longitude = parseParamNumber(params, "lng")
+  const zoom = parseParamNumber(params, "z")
+  const validCoords =
+    latitude !== null &&
+    longitude !== null &&
+    latitude >= 41.644 &&
+    latitude <= 42.023 &&
+    longitude >= -87.94 &&
+    longitude <= -87.524
   return {
-    latitude: Number.isFinite(latitude) ? latitude : DEFAULT_VIEW.latitude,
-    longitude: Number.isFinite(longitude) ? longitude : DEFAULT_VIEW.longitude,
+    latitude: validCoords ? latitude : DEFAULT_VIEW.latitude,
+    longitude: validCoords ? longitude : DEFAULT_VIEW.longitude,
     zoom:
-      Number.isFinite(zoom) && zoom >= 10 && zoom <= 18
-        ? zoom
-        : DEFAULT_VIEW.zoom,
+      zoom !== null && zoom >= 10 && zoom <= 18 ? zoom : DEFAULT_VIEW.zoom,
   }
 }
 
@@ -152,13 +164,20 @@ export default function Explorer({ places }: { places: Spot[] }) {
     if (radius !== "any") params.set("radius", radius)
     if (sort !== "name") params.set("sort", sort)
     if (searchMapArea) params.set("area", "1")
-    params.set("lat", mapView.latitude.toFixed(5))
-    params.set("lng", mapView.longitude.toFixed(5))
-    params.set("z", mapView.zoom.toFixed(2))
+    const isDefaultView =
+      Math.abs(mapView.latitude - DEFAULT_VIEW.latitude) < 1e-4 &&
+      Math.abs(mapView.longitude - DEFAULT_VIEW.longitude) < 1e-4 &&
+      Math.abs(mapView.zoom - DEFAULT_VIEW.zoom) < 0.05
+    if (!isDefaultView) {
+      params.set("lat", mapView.latitude.toFixed(5))
+      params.set("lng", mapView.longitude.toFixed(5))
+      params.set("z", mapView.zoom.toFixed(2))
+    }
+    const qs = params.toString()
     window.history.replaceState(
       null,
       "",
-      `${window.location.pathname}?${params.toString()}`,
+      qs ? `${window.location.pathname}?${qs}` : window.location.pathname,
     )
   }, [search, activeFilter, radius, sort, searchMapArea, mapView])
 
