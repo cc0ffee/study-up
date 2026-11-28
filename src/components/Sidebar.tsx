@@ -1,26 +1,26 @@
-import { useRef, useEffect } from 'react'
-import { distanceMiles } from '../lib/geo'
+import { useEffect, useRef } from "react"
+import { distanceMiles } from "../lib/geo"
 import type {
-  Spot,
-  FilterKey,
-  DistanceRadius,
-  SortKey,
   Coordinates,
+  DistanceRadius,
+  FilterKey,
   NearestStation,
-} from '../types/types'
+  SortKey,
+  Spot,
+} from "../types/types"
 
 const FILTERS: { key: FilterKey; label: string }[] = [
-  { key: 'all',     label: 'All'     },
-  { key: 'wifi',    label: 'WiFi'    },
-  { key: 'outlets', label: 'Outlets' },
-  { key: 'quiet',   label: 'Quiet'   },
+  { key: "all", label: "all" },
+  { key: "wifi", label: "wifi" },
+  { key: "outlets", label: "outlets" },
+  { key: "quiet", label: "quiet" },
 ]
 
 const RADII: { key: DistanceRadius; label: string }[] = [
-  { key: 'any', label: 'Any' },
-  { key: '1',   label: '< 1 mi' },
-  { key: '3',   label: '< 3 mi' },
-  { key: '5',   label: '< 5 mi' },
+  { key: "any", label: "any" },
+  { key: "1", label: "<1 mi" },
+  { key: "3", label: "<3 mi" },
+  { key: "5", label: "<5 mi" },
 ]
 
 interface SidebarProps {
@@ -45,104 +45,118 @@ interface SidebarProps {
 }
 
 export function Sidebar({
-  spots, search, onSearch, activeFilter, onFilter,
-  radius, onRadius, sort, onSort,
-  userLocation, onLocate, locating, locationError, nearestCtaBySpot,
-  activeId, onSelect, collapsed, onToggleCollapse,
+  spots,
+  search,
+  onSearch,
+  activeFilter,
+  onFilter,
+  radius,
+  onRadius,
+  sort,
+  onSort,
+  userLocation,
+  onLocate,
+  locating,
+  locationError,
+  nearestCtaBySpot,
+  activeId,
+  onSelect,
+  collapsed,
+  onToggleCollapse,
 }: SidebarProps) {
-  const activeRef = useRef<HTMLDivElement | null>(null)
+  const activeRef = useRef<HTMLButtonElement | null>(null)
 
   useEffect(() => {
-    activeRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+    activeRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" })
   }, [activeId])
 
   return (
-    <aside className={`sidebar ${collapsed ? 'sidebar--collapsed' : ''}`}>
+    <aside className={`sidebar ${collapsed ? "sidebar--collapsed" : ""}`}>
       <button
+        type="button"
         className="sidebar-toggle"
         onClick={onToggleCollapse}
         aria-expanded={!collapsed}
       >
-        <span>{collapsed ? 'Search & list' : 'Hide list'}</span>
-        <span className="sidebar-toggle-icon">{collapsed ? '▾' : '▴'}</span>
+        <span>{collapsed ? "search & list" : "hide list"}</span>
+        <span aria-hidden="true">{collapsed ? "▾" : "▴"}</span>
       </button>
 
       <div className="filters">
-        <div className="filter-group">
-          <label className="filter-label">Search</label>
-          <input
-            className="search-input"
-            type="text"
-            placeholder="café name, neighborhood…"
-            value={search}
-            onChange={e => onSearch(e.target.value)}
-            autoComplete="off"
-            spellCheck={false}
-          />
+        <input
+          id="spot-search"
+          className="search-input"
+          type="search"
+          aria-label="Search study spots"
+          placeholder="Search cafés, neighborhoods…"
+          value={search}
+          onChange={(e) => onSearch(e.target.value)}
+          autoComplete="off"
+          spellCheck={false}
+        />
+
+        <div className="filter-tabs" role="tablist" aria-label="Filter spots">
+          {FILTERS.map((f) => (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeFilter === f.key}
+              key={f.key}
+              className={`filter-tab ${activeFilter === f.key ? "filter-tab--active" : ""}`}
+              onClick={() => onFilter(f.key)}
+            >
+              {f.label}
+            </button>
+          ))}
         </div>
 
-        <div className="filter-group">
-          <label className="filter-label">Filter</label>
-          <div className="chips">
-            {FILTERS.map(f => (
-              <button
-                key={f.key}
-                className={`chip ${activeFilter === f.key ? 'chip--active' : ''}`}
-                onClick={() => onFilter(f.key)}
-              >
-                {f.label}
-              </button>
-            ))}
+        <div className="meta-bar">
+          <span className="result-count">
+            {spots.length} {spots.length === 1 ? "spot" : "spots"}
+          </span>
+
+          <div className="meta-actions">
+            <button
+              type="button"
+              className={`text-action ${userLocation ? "text-action--active" : ""}`}
+              onClick={onLocate}
+              disabled={locating}
+            >
+              {locating ? "locating…" : userLocation ? "near me ✓" : "near me"}
+            </button>
+            {userLocation && (
+              <>
+                <span className="meta-sep" aria-hidden="true">
+                  ·
+                </span>
+                <button
+                  type="button"
+                  className="text-action"
+                  onClick={() => onSort(sort === "distance" ? "name" : "distance")}
+                >
+                  {sort === "distance" ? "nearest" : "a–z"}
+                </button>
+              </>
+            )}
           </div>
         </div>
 
-        <div className="geo-row">
-          <button
-            className={`geo-button ${userLocation ? 'geo-button--active' : ''}`}
-            onClick={onLocate}
-            disabled={locating}
-          >
-            {locating ? 'Locating…' : userLocation ? '◎ Near me on' : '◎ Near me'}
-          </button>
-
-          <div className="sort-toggle" aria-label="Sort places">
-            <button
-              className={sort === 'name' ? 'sort-option sort-option--active' : 'sort-option'}
-              onClick={() => onSort('name')}
-            >
-              A–Z
-            </button>
-            <button
-              className={sort === 'distance' ? 'sort-option sort-option--active' : 'sort-option'}
-              onClick={() => onSort('distance')}
-              disabled={!userLocation}
-            >
-              Nearest
-            </button>
-          </div>
-        </div>
-
-        <div className="filter-group">
-          <label className="filter-label">Distance</label>
-          <div className="chips">
-            {RADII.map(r => (
+        {userLocation && (
+          <div className="radius-row" role="group" aria-label="Distance radius">
+            {RADII.map((r) => (
               <button
+                type="button"
                 key={r.key}
-                className={`chip ${radius === r.key ? 'chip--active' : ''}`}
+                className={`radius-tab ${radius === r.key ? "radius-tab--active" : ""}`}
                 onClick={() => onRadius(r.key)}
-                disabled={r.key !== 'any' && !userLocation}
-                title={r.key !== 'any' && !userLocation ? 'Enable Near Me first' : undefined}
               >
                 {r.label}
               </button>
             ))}
           </div>
-          {locationError && <div className="geo-error">{locationError}</div>}
-        </div>
-      </div>
+        )}
 
-      <div className="result-count">
-        <span>{spots.length}</span> {spots.length === 1 ? 'spot' : 'spots'}
+        {locationError && <div className="geo-error">{locationError}</div>}
       </div>
 
       <div className="spot-list">
@@ -150,45 +164,64 @@ export function Sidebar({
           <div className="empty-state">No spots match.</div>
         )}
 
-        {spots.map(spot => {
-          const distance = userLocation ? distanceMiles(userLocation, spot) : null
+        {spots.map((spot) => {
+          const distance = userLocation
+            ? distanceMiles(userLocation, spot)
+            : null
+          const typeKey = (spot.locationType ?? "CAFE").toLowerCase()
+          const cta = nearestCtaBySpot[spot.id]
+          const specs = [
+            spot.hasWifi ? "wifi" : null,
+            spot.hasOutlets ? "outlets" : null,
+            spot.quietLevel != null ? `quiet ${spot.quietLevel}/5` : null,
+          ].filter(Boolean)
 
           return (
-            <div
+            <button
+              type="button"
               key={spot.id}
               ref={spot.id === activeId ? activeRef : null}
-              className={`spot-item ${spot.id === activeId ? 'spot-item--active' : ''}`}
+              className={`spot-item ${spot.id === activeId ? "spot-item--active" : ""}`}
               onClick={() => onSelect(spot.id)}
             >
               <div className="spot-item-top">
-                <div className="spot-name">{spot.name}</div>
+                <span className="spot-name-wrap">
+                  <span
+                    className={`type-dot type-dot--${typeKey}`}
+                    aria-hidden="true"
+                  />
+                  <span className="spot-name">{spot.name}</span>
+                </span>
                 {distance != null && (
-                  <div className="spot-distance">{distance.toFixed(1)} mi</div>
+                  <span className="spot-distance">
+                    {distance.toFixed(1)} mi
+                  </span>
                 )}
               </div>
 
-              <div className="spot-neighborhood">{spot.neighborhood ?? '—'}</div>
-
-              {nearestCtaBySpot[spot.id] && (
-                <div className="spot-cta">
-                  CTA · {nearestCtaBySpot[spot.id].station.name}
-                  {' · '}
-                  {nearestCtaBySpot[spot.id].distanceMiles.toFixed(1)} mi
-                </div>
-              )}
-
-              <div className="spot-indicators">
-                {spot.hasWifi    != null && <span className={`ind ${spot.hasWifi    ? 'ind--on' : ''}`}>wifi</span>}
-                {spot.hasOutlets != null && <span className={`ind ${spot.hasOutlets ? 'ind--on' : ''}`}>outlets</span>}
-                {spot.quietLevel != null && <span className="ind ind--on">quiet {spot.quietLevel}/5</span>}
+              <div className="spot-sub">
+                <span>{spot.neighborhood ?? "Chicago"}</span>
+                {cta && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span>
+                      {cta.station.name} ({cta.distanceMiles.toFixed(1)} mi)
+                    </span>
+                  </>
+                )}
               </div>
 
-              {spot.tags.length > 0 && (
-                <div className="spot-tags">
-                  {spot.tags.map(t => <span key={t} className="tag">{t}</span>)}
+              {(specs.length > 0 || spot.tags.length > 0) && (
+                <div className="spot-meta-line">
+                  {specs.length > 0 && <span>{specs.join(" · ")}</span>}
+                  {spot.tags.length > 0 && (
+                    <span className="spot-tags-inline">
+                      {spot.tags.slice(0, 3).map((t) => `#${t}`).join(" ")}
+                    </span>
+                  )}
                 </div>
               )}
-            </div>
+            </button>
           )
         })}
       </div>

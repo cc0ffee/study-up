@@ -1,16 +1,58 @@
 ---
-import Explorer from '../components/Explorer'
-import { places } from '../data/places'
-import '../styles/global.css'
+import Explorer from "../components/Explorer"
+import { places } from "../data/places"
+import "../styles/global.css"
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
-    <meta name="description" content="Chicago study spots — cafés, libraries, and spaces." />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Chicago study spots — cafés, libraries, and spaces."
+    />
+    <meta
+      name="theme-color"
+      content="#111111"
+      media="(prefers-color-scheme: dark)"
+    />
+    <meta
+      name="theme-color"
+      content="#ffffff"
+      media="(prefers-color-scheme: light)"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Averia+Serif+Libre:wght@400;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Josefin+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
     <title>studyup — Chicago Study Spots</title>
+    <script is:inline>
+      ;(() => {
+        const root = document.documentElement
+        try {
+          const theme = localStorage.theme
+          if (theme === "light" || theme === "dark") root.dataset.theme = theme
+        } catch {}
+
+        const metas = document.querySelectorAll('meta[name="theme-color"]')
+        const sync = () => {
+          const t = root.dataset.theme
+          for (const m of metas) {
+            const own = m.media.includes("dark") ? "#111111" : "#ffffff"
+            m.content = t ? (t === "dark" ? "#111111" : "#ffffff") : own
+          }
+        }
+        sync()
+        new MutationObserver(sync).observe(root, {
+          attributes: true,
+          attributeFilter: ["data-theme"],
+        })
+      })()
+    </script>
   </head>
   <body>
     <Explorer client:only="react" places={places} />

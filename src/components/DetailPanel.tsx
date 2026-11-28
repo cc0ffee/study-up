@@ -1,60 +1,85 @@
-import type { Spot, NearestStation } from '../types/types'
+import { ctaLineColor } from "../lib/cta"
+import type { NearestStation, Spot } from "../types/types"
 
 interface DetailPanelProps {
   spot: Spot | null
   nearestCta?: NearestStation | null
   ctaLoading?: boolean
+  onClose: () => void
 }
 
 export function DetailPanel({
   spot,
   nearestCta = null,
   ctaLoading = false,
+  onClose,
 }: DetailPanelProps) {
   if (!spot) return null
 
-  const mapsUrl = spot.gMapLink
-    ?? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(spot.name + ' Chicago')}`
+  const mapsUrl =
+    spot.gMapLink ??
+    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${spot.name} Chicago`)}`
+  const typeKey = (spot.locationType ?? "CAFE").toLowerCase()
 
   return (
-    <div className="detail-panel">
-      <div className="detail-name">{spot.name}</div>
+    <aside className="detail-panel" aria-label={spot.name}>
+      <div className="detail-header">
+        <div className="detail-title-group">
+          <div className="detail-type-row">
+            <span
+              className={`type-dot type-dot--${typeKey}`}
+              aria-hidden="true"
+            />
+            <span className="detail-type">{typeKey}</span>
+            {spot.neighborhood && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>{spot.neighborhood}</span>
+              </>
+            )}
+          </div>
+          <h2 className="detail-name">{spot.name}</h2>
+        </div>
 
-      {spot.neighborhood && (
-        <div className="detail-neighborhood">{spot.neighborhood}</div>
-      )}
+        <button
+          type="button"
+          className="detail-close"
+          onClick={onClose}
+          aria-label="Close details"
+        >
+          &times;
+        </button>
+      </div>
 
-      {spot.address && (
-        <div className="detail-address">{spot.address}</div>
-      )}
+      {spot.address && <div className="detail-address">{spot.address}</div>}
 
       {spot.description && (
-        <div className="detail-description">{spot.description}</div>
+        <p className="detail-description">{spot.description}</p>
       )}
 
       <div className="detail-stats">
         {spot.hasWifi != null && (
           <div className="detail-stat">
             <span>WiFi</span>
-            {spot.hasWifi ? '✓ Yes' : '✗ No'}
+            <strong>{spot.hasWifi ? "Yes" : "No"}</strong>
           </div>
         )}
         {spot.hasOutlets != null && (
           <div className="detail-stat">
             <span>Outlets</span>
-            {spot.hasOutlets ? '✓ Yes' : '✗ No'}
+            <strong>{spot.hasOutlets ? "Yes" : "No"}</strong>
           </div>
         )}
         {spot.quietLevel != null && (
           <div className="detail-stat">
             <span>Quiet</span>
-            {spot.quietLevel}/5
+            <strong>{spot.quietLevel}/5</strong>
           </div>
         )}
         {spot.seatingLevel && (
           <div className="detail-stat">
             <span>Seating</span>
-            {spot.seatingLevel}
+            <strong>{spot.seatingLevel.toLowerCase()}</strong>
           </div>
         )}
       </div>
@@ -62,7 +87,9 @@ export function DetailPanel({
       <div className="cta-nearby">
         <div className="filter-label">Nearest CTA</div>
 
-        {ctaLoading && <div className="cta-loading">Finding nearest station…</div>}
+        {ctaLoading && (
+          <div className="cta-loading">Finding nearest station…</div>
+        )}
 
         {!ctaLoading && nearestCta && (
           <div className="cta-station-row">
@@ -74,8 +101,17 @@ export function DetailPanel({
             </div>
 
             {nearestCta.station.lines.length > 0 && (
-              <div className="cta-lines-text">
-                {nearestCta.station.lines.join(' / ')}
+              <div className="cta-lines-list">
+                {nearestCta.station.lines.map((line) => (
+                  <span key={line} className="cta-line-pill">
+                    <span
+                      className="cta-line-dot"
+                      style={{ backgroundColor: ctaLineColor(line) }}
+                      aria-hidden="true"
+                    />
+                    {line}
+                  </span>
+                ))}
               </div>
             )}
           </div>
@@ -88,13 +124,25 @@ export function DetailPanel({
 
       {spot.tags.length > 0 && (
         <div className="detail-tags">
-          {spot.tags.map(t => <span key={t} className="tag">{t}</span>)}
+          {spot.tags.map((t) => (
+            <span key={t} className="tag">
+              {t}
+            </span>
+          ))}
         </div>
       )}
 
-      <a className="detail-link" href={mapsUrl} target="_blank" rel="noopener noreferrer">
-        Open in Maps →
+      <a
+        className="detail-link"
+        href={mapsUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <span>Open in Maps</span>
+        <span className="ext-arrow" aria-hidden="true">
+          &#8599;
+        </span>
       </a>
-    </div>
+    </aside>
   )
 }

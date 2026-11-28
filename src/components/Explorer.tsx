@@ -1,43 +1,44 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Header } from './Header'
-import { Sidebar } from './Sidebar'
-import { MapView } from './MapView'
-import { DetailPanel } from './DetailPanel'
-import { useSpots } from '../hooks/useSpots'
-import { fetchCtaStations, CTA_LINES_URL, nearestStation } from '../lib/cta'
+import { useCallback, useEffect, useMemo, useState } from "react"
+import { Header } from "./Header"
+import { Sidebar } from "./Sidebar"
+import { MapView } from "./MapView"
+import { DetailPanel } from "./DetailPanel"
+import { useSpots } from "../hooks/useSpots"
+import { fetchCtaStations, CTA_LINES_URL, nearestStation } from "../lib/cta"
 import type {
-  Spot,
   Coordinates,
+  CtaStation,
   MapBounds,
   MapViewState,
-  CtaStation,
   NearestStation,
-} from '../types/types'
+  Spot,
+} from "../types/types"
 
 const DEFAULT_VIEW: MapViewState = {
-  latitude: 41.820,
-  longitude: -87.640,
-  zoom: 11,
+  latitude: 41.88,
+  longitude: -87.64,
+  zoom: 11.5,
 }
 
 function initialMapView(): MapViewState {
-  if (typeof window === 'undefined') return DEFAULT_VIEW
-
+  if (typeof window === "undefined") return DEFAULT_VIEW
   const params = new URLSearchParams(window.location.search)
-  const latitude = Number(params.get('lat'))
-  const longitude = Number(params.get('lng'))
-  const zoom = Number(params.get('z'))
-
+  const latitude = Number(params.get("lat"))
+  const longitude = Number(params.get("lng"))
+  const zoom = Number(params.get("z"))
   return {
     latitude: Number.isFinite(latitude) ? latitude : DEFAULT_VIEW.latitude,
     longitude: Number.isFinite(longitude) ? longitude : DEFAULT_VIEW.longitude,
-    zoom: Number.isFinite(zoom) && zoom >= 10 && zoom <= 18 ? zoom : DEFAULT_VIEW.zoom,
+    zoom:
+      Number.isFinite(zoom) && zoom >= 10 && zoom <= 18
+        ? zoom
+        : DEFAULT_VIEW.zoom,
   }
 }
 
 function initialAreaSearch() {
-  if (typeof window === 'undefined') return false
-  return new URLSearchParams(window.location.search).get('area') === '1'
+  if (typeof window === "undefined") return false
+  return new URLSearchParams(window.location.search).get("area") === "1"
 }
 
 export default function Explorer({ places }: { places: Spot[] }) {
@@ -55,23 +56,26 @@ export default function Explorer({ places }: { places: Spot[] }) {
 
   const {
     filtered,
-    search, setSearch,
-    activeFilter, setActiveFilter,
-    radius, setRadius,
-    sort, setSort,
-    activeId, setActiveId,
+    search,
+    setSearch,
+    activeFilter,
+    setActiveFilter,
+    radius,
+    setRadius,
+    sort,
+    setSort,
+    activeId,
+    setActiveId,
     activeSpot,
   } = useSpots(places, userLocation, mapBounds, searchMapArea)
 
-
   useEffect(() => {
     let cancelled = false
-
     Promise.all([
       fetchCtaStations(),
-      fetch(CTA_LINES_URL).then(response => {
-        if (!response.ok) throw new Error(`CTA lines request failed: ${response.status}`)
-        return response.json()
+      fetch(CTA_LINES_URL).then((res) => {
+        if (!res.ok) throw new Error(`CTA lines failed: ${res.status}`)
+        return res.json()
       }),
     ])
       .then(([stations, lines]) => {
@@ -79,13 +83,10 @@ export default function Explorer({ places }: { places: Spot[] }) {
         setCtaStations(stations)
         setCtaLinesGeoJson(lines)
       })
-      .catch(error => {
-        console.error('Could not load CTA data:', error)
-      })
+      .catch((err) => console.error("Could not load CTA data:", err))
       .finally(() => {
         if (!cancelled) setCtaLoading(false)
       })
-
     return () => {
       cancelled = true
     }
@@ -93,77 +94,73 @@ export default function Explorer({ places }: { places: Spot[] }) {
 
   const nearestCtaBySpot = useMemo(() => {
     if (!ctaStations.length) return {}
-
     return Object.fromEntries(
-      places.flatMap(spot => {
+      places.flatMap((spot) => {
         const nearest = nearestStation(spot, ctaStations)
         return nearest ? [[spot.id, nearest]] : []
       }),
     ) as Record<number, NearestStation>
   }, [places, ctaStations])
 
-  const activeNearestCta =
-    activeSpot ? nearestCtaBySpot[activeSpot.id] ?? null : null
+  const presentTypes = useMemo(() => {
+    const set = new Set(places.map((p) => p.locationType ?? "CAFE"))
+    return (["CAFE", "LIBRARY", "SPACE"] as const).filter((t) => set.has(t))
+  }, [places])
+
+  const activeNearestCta = activeSpot
+    ? (nearestCtaBySpot[activeSpot.id] ?? null)
+    : null
 
   const handleSelect = useCallback((id: number) => setActiveId(id), [])
   const handleClose = useCallback(() => setActiveId(null), [])
-  const toggleSidebar = useCallback(() => setCollapsed(c => !c), [])
+  const toggleSidebar = useCallback(() => setCollapsed((c) => !c), [])
 
   const handleRandom = useCallback(() => {
-    if (filtered.length === 0) return
+    if (!filtered.length) return
     const pick = filtered[Math.floor(Math.random() * filtered.length)]
     setActiveId(pick.id)
   }, [filtered])
 
   const handleLocate = useCallback(() => {
     if (!navigator.geolocation) {
-      setLocationError('Geolocation is not supported.')
+      setLocationError("Geolocation is not supported.")
       return
     }
-
     setLocating(true)
     setLocationError(null)
-
     navigator.geolocation.getCurrentPosition(
-      position => {
+      (pos) => {
         setUserLocation({
-          latitude: position.coords.latitude,
-          longitude: position.coords.longitude,
+          latitude: pos.coords.latitude,
+          longitude: pos.coords.longitude,
         })
-        setSort('distance')
+        setSort("distance")
         setLocating(false)
       },
       () => {
-        setLocationError('Could not get your location.')
+        setLocationError("Could not get your location.")
         setLocating(false)
       },
-      {
-        enableHighAccuracy: false,
-        timeout: 10000,
-        maximumAge: 300000,
-      },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 },
     )
   }, [setSort])
 
-  // Persist shareable state. User coordinates are intentionally NOT written to the URL.
   useEffect(() => {
     const params = new URLSearchParams()
-
-    if (search) params.set('q', search)
-    if (activeFilter !== 'all') params.set('filter', activeFilter)
-    if (radius !== 'any') params.set('radius', radius)
-    if (sort !== 'name') params.set('sort', sort)
-    if (searchMapArea) params.set('area', '1')
-
-    params.set('lat', mapView.latitude.toFixed(5))
-    params.set('lng', mapView.longitude.toFixed(5))
-    params.set('z', String(mapView.zoom))
-
-    const next = `${window.location.pathname}?${params.toString()}`
-    window.history.replaceState(null, '', next)
+    if (search) params.set("q", search)
+    if (activeFilter !== "all") params.set("filter", activeFilter)
+    if (radius !== "any") params.set("radius", radius)
+    if (sort !== "name") params.set("sort", sort)
+    if (searchMapArea) params.set("area", "1")
+    params.set("lat", mapView.latitude.toFixed(5))
+    params.set("lng", mapView.longitude.toFixed(5))
+    params.set("z", mapView.zoom.toFixed(2))
+    window.history.replaceState(
+      null,
+      "",
+      `${window.location.pathname}?${params.toString()}`,
+    )
   }, [search, activeFilter, radius, sort, searchMapArea, mapView])
-
-  const areaButtonLabel = searchMapArea ? 'Map area on' : 'Map area'
 
   return (
     <div className="app">
@@ -208,30 +205,48 @@ export default function Explorer({ places }: { places: Spot[] }) {
 
           <div className="map-top-controls">
             <button
-              className={`map-overlay-button ${ctaVisible ? 'map-overlay-button--active' : ''}`}
-              onClick={() => setCtaVisible(value => !value)}
+              type="button"
+              className={`map-pill ${ctaVisible ? "map-pill--active" : ""}`}
+              onClick={() => setCtaVisible((v) => !v)}
               disabled={ctaLoading || !ctaLinesGeoJson}
-              title="Toggle CTA rail lines and stations"
+              title="Toggle Chicago L rail lines and stations"
             >
-              {ctaLoading ? 'CTA loading' : ctaVisible ? 'CTA on' : 'CTA'}
+              {ctaLoading ? "CTA loading" : ctaVisible ? "CTA on" : "CTA L"}
             </button>
 
-          <button
-            className={`map-area-button ${searchMapArea ? 'map-area-button--active' : ''}`}
-            onClick={() => setSearchMapArea(v => !v)}
-          >
-            {areaButtonLabel}
-          </button>
+            <button
+              type="button"
+              className={`map-pill ${searchMapArea ? "map-pill--active" : ""}`}
+              onClick={() => setSearchMapArea((v) => !v)}
+            >
+              {searchMapArea ? "Map area on" : "Map area"}
+            </button>
           </div>
 
-          <div className="map-count">
-            {filtered.length} {filtered.length === 1 ? 'spot' : 'spots'}
+          <div className="map-footer-pills">
+            <div className="map-badge">
+              {filtered.length} {filtered.length === 1 ? "spot" : "spots"}
+            </div>
+            {presentTypes.length > 1 && (
+              <div className="map-legend">
+                {presentTypes.map((type) => (
+                  <span key={type} className="legend-item">
+                    <span
+                      className={`type-dot type-dot--${type.toLowerCase()}`}
+                      aria-hidden="true"
+                    />
+                    {type.toLowerCase()}
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
 
           <DetailPanel
             spot={activeSpot}
             nearestCta={activeNearestCta}
             ctaLoading={ctaLoading}
+            onClose={handleClose}
           />
         </div>
       </div>
