@@ -173,14 +173,12 @@ input {
   cursor: pointer;
   transition:
     background-color var(--dur-hover) ease,
-    color var(--dur-hover) ease,
-    transform var(--dur-hover) var(--ease-out);
+    color var(--dur-hover) ease;
 }
 
 .header-random:hover:not(:disabled) {
   background: var(--muted-hover);
   color: var(--accent);
-  transform: translateY(-1px);
 }
 
 .header-random:disabled {
@@ -199,17 +197,11 @@ input {
   background: transparent;
   color: var(--foreground);
   cursor: pointer;
-  transition:
-    background-color var(--dur-hover) ease,
-    transform 120ms var(--ease-out);
+  transition: background-color var(--dur-hover) ease;
 }
 
 .theme-btn:hover {
   background: var(--muted);
-}
-
-.theme-btn:active {
-  transform: scale(0.94);
 }
 
 .theme-btn svg {
@@ -511,20 +503,9 @@ input {
 }
 
 .detail-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin-top: 2px;
-}
-
-.tag {
   font-family: var(--font-ui);
-  font-size: 0.72rem;
-  padding: 2px 8px;
-  border-radius: 6px;
-  background: var(--muted);
-  border: 1px solid var(--border);
-  color: var(--muted-foreground);
+  font-size: 0.76rem;
+  color: var(--subtle);
 }
 
 /* Map area */
@@ -595,7 +576,6 @@ input {
   pointer-events: none;
 }
 
-.map-badge,
 .map-legend {
   font-family: var(--font-ui);
   font-size: 0.76rem;
@@ -606,9 +586,6 @@ input {
   background: var(--background);
   color: var(--muted-foreground);
   box-shadow: var(--shadow-card);
-}
-
-.map-legend {
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -700,64 +677,61 @@ input {
 .detail-description {
   font-size: 0.88rem;
   line-height: 1.5;
-  color: var(--foreground);
-  padding-left: 10px;
-  border-left: 2px solid var(--accent);
+  color: var(--muted-foreground);
 }
 
 .detail-stats {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  gap: 6px 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
 }
 
 .detail-stat {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  padding: 7px 10px;
-  border-radius: 8px;
-  background: var(--muted);
+  gap: 8px;
   font-family: var(--font-ui);
-  font-size: 0.78rem;
+  font-size: 0.8rem;
 }
 
-.detail-stat span {
+.detail-stat dt {
   color: var(--subtle);
 }
 
-.detail-stat strong {
+.detail-stat dd {
   color: var(--foreground);
   font-weight: 600;
-  text-transform: capitalize;
 }
 
-.filter-label {
+.cta-nearby {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cta-heading {
   font-family: var(--font-ui);
   font-size: 0.74rem;
   color: var(--subtle);
 }
 
-.cta-nearby {
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: var(--muted);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
 .cta-station-row {
   display: flex;
-  align-items: flex-start;
+  align-items: baseline;
   justify-content: space-between;
   gap: 10px;
 }
 
 .cta-station-name {
-  font-family: var(--font-display);
-  font-size: 0.94rem;
-  font-weight: 700;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 600;
   color: var(--foreground);
 }
 
@@ -772,21 +746,17 @@ input {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 4px;
+  gap: 8px;
 }
 
-.cta-line-pill {
+.cta-line-item {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: var(--background);
-  border: 1px solid var(--border);
   font-family: var(--font-ui);
-  font-size: 0.7rem;
-  font-weight: 600;
-  color: var(--foreground);
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
 }
 
 .cta-line-dot {
@@ -802,21 +772,18 @@ input {
   gap: 6px;
   margin-top: 2px;
   padding: 9px 14px;
-  border-radius: 9px;
+  border-radius: 8px;
   background: var(--foreground);
   color: var(--background);
   font-family: var(--font-ui);
   font-size: 0.84rem;
   font-weight: 600;
   text-decoration: none;
-  transition:
-    opacity var(--dur-hover) ease,
-    transform var(--dur-hover) var(--ease-out);
+  transition: opacity var(--dur-hover) ease;
 }
 
 .detail-link:hover {
   opacity: 0.88;
-  transform: translateY(-1px);
 }
 
 /* MapLibre UI styling matching cc00ffee.dev */

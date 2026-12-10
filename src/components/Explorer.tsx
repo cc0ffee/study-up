@@ -203,6 +203,7 @@ export default function Explorer({ places }: { places: Spot[] }) {
           nearestCtaBySpot={nearestCtaBySpot}
           activeId={activeId}
           onSelect={handleSelect}
+          showTypes={presentTypes.length > 1}
           collapsed={collapsed}
           onToggleCollapse={toggleSidebar}
         />
@@ -242,11 +243,8 @@ export default function Explorer({ places }: { places: Spot[] }) {
             </button>
           </div>
 
-          <div className="map-footer-pills">
-            <div className="map-badge">
-              {filtered.length} {filtered.length === 1 ? "spot" : "spots"}
-            </div>
-            {presentTypes.length > 1 && (
+          {presentTypes.length > 1 && (
+            <div className="map-footer-pills">
               <div className="map-legend">
                 {presentTypes.map((type) => (
                   <span key={type} className="legend-item">
@@ -258,13 +256,14 @@ export default function Explorer({ places }: { places: Spot[] }) {
                   </span>
                 ))}
               </div>
-            )}
-          </div>
+            </div>
+          )}
 
           <DetailPanel
             spot={activeSpot}
             nearestCta={activeNearestCta}
             ctaLoading={ctaLoading}
+            showType={presentTypes.length > 1}
             onClose={handleClose}
           />
         </div>

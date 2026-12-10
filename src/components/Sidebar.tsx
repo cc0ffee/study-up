@@ -40,6 +40,7 @@ interface SidebarProps {
   nearestCtaBySpot: Record<number, NearestStation>
   activeId: number | null
   onSelect: (id: number) => void
+  showTypes: boolean
   collapsed: boolean
   onToggleCollapse: () => void
 }
@@ -61,6 +62,7 @@ export function Sidebar({
   nearestCtaBySpot,
   activeId,
   onSelect,
+  showTypes,
   collapsed,
   onToggleCollapse,
 }: SidebarProps) {
@@ -186,10 +188,12 @@ export function Sidebar({
             >
               <div className="spot-item-top">
                 <span className="spot-name-wrap">
-                  <span
-                    className={`type-dot type-dot--${typeKey}`}
-                    aria-hidden="true"
-                  />
+                  {showTypes && (
+                    <span
+                      className={`type-dot type-dot--${typeKey}`}
+                      aria-hidden="true"
+                    />
+                  )}
                   <span className="spot-name">{spot.name}</span>
                 </span>
                 {distance != null && (
